@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - اختبار HTML</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+        }
+        
+        .exam-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .question {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            text-align: right;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .option {
+            padding: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background: rgba(255,255,255,0.4);
+        }
+        
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .result {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .success {
+            color: #4CAF50;
+        }
+        
+        .fail {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="exam-container">
+        <h1>اختبار HTML</h1>
+        <div id="user-info"></div>
+        
+        <div id="questions-container"></div>
+        
+        <button class="btn" id="submit-btn" onclick="submitExam()">تأكيد الإجابات</button>
+        
+        <div id="result" class="result"></div>
+        <button class="btn" id="retry-btn" onclick="location.reload()" style="display: none;">حاول مرة أخرى</button>
+        <a href="web-courses.html" class="btn" id="back-btn" style="display: none;">العودة للدورات</a>
+    </div>
+    
+    <script>
+        // بيانات المستخدم
+        const userName = localStorage.getItem('userName');
+        const userAge = localStorage.getItem('userAge');
+        
+        // عرض معلومات المستخدم
+        if (userName && userAge) {
+            document.getElementById('user-info').innerHTML = `
+                <h2>${userName}</h2>
+                <p>العمر: ${userAge} سنوات</p>
+            `;
+        }
+        
+        // إنشاء الأسئلة حسب العمر
+        let questions = [];
+        let passingScore = 0;
+        
+        if (userAge <= 3) {
+            questions = [
+                {
+                    question: "ما لون التفاحة الناضجة؟",
+                    options: ["أحمر", "أزرق", "أخضر"],
+                    answer: 0
+                },
+                {
+                    question: "ما شكل الكرة؟",
+                    options: ["مربع", "مثلث", "دائري"],
+                    answer: 2
+                },
+                {
+                    question: "أين نضع عنوان الصفحة؟",
+                    options: ["<body>", "<head>", "<footer>"],
+                    answer: 1
+                }
+            ];
+            passingScore = 2;
+        } else if (userAge <= 6) {
+            questions = [
+                {
+                    question: "ماذا يعني HTML؟",
+                    options: [
+                        "Hyper Text Markup Language",
+                        "High Tech Modern Language",
+                        "Home Tool Management Language"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "ما الوسم المستخدم للعناوين الرئيسية؟",
+                    options: ["<p>", "<h1>", "<img>"],
+                    answer: 1
+                },
+                {
+                    question: "كيف نضيف صورة في HTML؟",
+                    options: [
+                        "<img src='...'>",
+                        "<picture src='...'>",
+                        "<image src='...'>"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "ما الوسم المستخدم لإنشاء رابط؟",
+                    options: ["<link>", "<a>", "<href>"],
+                    answer: 1
+                }
+            ];
+            passingScore = 3;
+        }
+        
+        // عرض الأسئلة
+        const questionsContainer = document.getElementById('questions-container');
+        questions.forEach((q, i) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question';
+            questionDiv.innerHTML = `
+                <h3>السؤال ${i+1}: ${q.question}</h3>
+                <div class="options" id="options-${i}"></div>
+            `;
+            
+            questionsContainer.appendChild(questionDiv);
+            
+            const optionsDiv = document.getElementById(`options-${i}`);
+            q.options.forEach((opt, j) => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.innerHTML = `
+                    <input type="radio" name="q${i}" id="q${i}o${j}" value="${j}">
+                    <label for="q${i}o${j}">${opt}</label>
+                `;
+                optionsDiv.appendChild(option);
+            });
+        });
+        
+        function submitExam() {
+            let score = 0;
+            const userAnswers = [];
+            
+            // جمع الإجابات
+            questions.forEach((q, i) => {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption) {
+                    const answer = parseInt(selectedOption.value);
+                    userAnswers.push(answer);
+                    if (answer === q.answer) score++;
+                } else {
+                    userAnswers.push(null);
+                }
+            });
+            
+            // عرض النتيجة
+            const resultDiv = document.getElementById('result');
+            const submitBtn = document.getElementById('submit-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const backBtn = document.getElementById('back-btn');
+            
+            if (score >= passingScore) {
+                resultDiv.innerHTML = `<p class="success">مبروك! لقد نجحت في الاختبار بنتيجة ${score}/${questions.length}</p>`;
+                
+                // تحديث التقدم في localStorage
+                const progress = JSON.parse(localStorage.getItem('webProgress')) || {
+                    html: { completed: 0, total: 3, examPassed: false },
+                    css: { completed: 0, total: 3, examPassed: false },
+                    js: { completed: 0, total: 3, examPassed: false }
+                };
+                
+                progress.html.examPassed = true;
+                localStorage.setItem('webProgress', JSON.stringify(progress));
+            } else {
+                resultDiv.innerHTML = `<p class="fail">للأسف لم تجتز الاختبار. حاول مرة أخرى!<br>نتيجتك: ${score}/${questions.length}</p>`;
+            }
+            
+            resultDiv.style.display = 'block';
+            submitBtn.style.display = 'none';
+            retryBtn.style.display = 'inline-block';
+            backBtn.style.display = 'inline-block';
+        }
+    </script>
+</body>
+</html>

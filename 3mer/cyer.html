@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - الأمن السيبراني</title>
+    <style>
+        /* نفس تنسيقات صفحة الويب مع تغيير الألوان */
+        body {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .shield-animation {
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            margin: 30px auto;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .shield-icon {
+            font-size: 4rem;
+        }
+        
+        .course-card h3 {
+            color: #38ef7d;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>رحلة تعلم الأمن السيبراني</h1>
+        
+        <div class="user-info" id="user-info">
+            <!-- يتم ملؤها بالجافاسكريبت -->
+        </div>
+        
+        <div class="shield-animation">
+            <i class="fas fa-shield-alt shield-icon"></i>
+        </div>
+        
+        <div class="course-card">
+            <h3>أساسيات الأمان على الإنترنت</h3>
+            <p>تعلم كيف تحمي نفسك على الإنترنت</p>
+            <p>مدة الدورة: 3 أسابيع</p>
+        </div>
+        
+        <div class="course-card">
+            <h3>كلمات المرور القوية</h3>
+            <p>تعلم إنشاء كلمات مرور قوية وحفظها</p>
+            <p>مدة الدورة: 2 أسابيع</p>
+        </div>
+        
+        <div class="course-card">
+            <h3>الحماية من المخترقين</h3>
+            <p>تعلم كيفية التعرف على المحتوى الضار</p>
+            <p>مدة الدورة: 4 أسابيع</p>
+        </div>
+        
+        <a href="index.html" class="back-btn">العودة للصفحة الرئيسية</a>
+    </div>
+    
+    <script>
+        // عرض معلومات المستخدم
+        const userName = localStorage.getItem('userName');
+        const userAge = localStorage.getItem('userAge');
+        
+        if (userName && userAge) {
+            document.getElementById('user-info').innerHTML = `
+                <h2>مرحباً ${userName}!</h2>
+                <p>عمرك: ${userAge} سنوات</p>
+                <p>لقد اخترت رحلة الأمن السيبراني</p>
+            `;
+            
+            // تعديل المحتوى حسب العمر
+            if (userAge <= 3) {
+                document.querySelector('h1').textContent = 'الحماية والأمان';
+                const cards = document.querySelectorAll('.course-card');
+                cards[0].querySelector('h3').textContent = 'لا تتحدث مع الغرباء';
+                cards[1].querySelector('h3').textContent = 'حماية معلوماتي';
+                cards[2].style.display = 'none';
+            } else if (userAge <= 6) {
+                document.querySelector('h1').textContent = 'مقدمة في الأمان الرقمي';
+            }
+        }
+    </script>
+</body>
+</html>

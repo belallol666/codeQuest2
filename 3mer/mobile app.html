@@ -1,0 +1,124 @@
+    <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - تطبيقات الموبايل</title>
+         <link rel="stylesheet" href="order.html">
+    <style>
+        /* نفس تنسيقات صفحة الويب مع تغيير الألوان */
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        
+        .phone-animation {
+            width: 150px;
+            height: 250px;
+            background: #111;
+            border-radius: 20px;
+            margin: 30px auto;
+            position: relative;
+            padding: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .app-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            border-radius: 10px;
+            display: inline-block;
+            margin: 5px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .app-icon:nth-child(2) {
+            background: linear-gradient(45deg, #a1c4fd, #c2e9fb);
+            animation-delay: 0.2s;
+        }
+        
+        .app-icon:nth-child(3) {
+            background: linear-gradient(45deg, #ffecd2, #fcb69f);
+            animation-delay: 0.4s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>رحلة تعلم تطبيقات الموبايل</h1>
+        
+        <div class="user-info" id="user-info">
+            <!-- يتم ملؤها بالجافاسكريبت -->
+        </div>
+        
+        <div class="phone-animation">
+            <div class="phone-screen">
+                <div style="padding: 20px;">
+                    <div class="app-icon"></div>
+                    <div class="app-icon"></div>
+                    <div class="app-icon"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="course-card">
+            <h3>تصميم التطبيقات</h3>
+            <p>تعلم تصميم واجهات المستخدم للتطبيقات</p>
+            <p>مدة الدورة: 3 أسابيع</p>
+        </div>
+        
+        <div class="course-card">
+            <h3>تطوير تطبيقات Android</h3>
+            <p>تعلم بناء تطبيقات للأندرويد باستخدام أدوات بسيطة</p>
+            <p>مدة الدورة: 6 أسابيع</p>
+        </div>
+        
+        <div class="course-card">
+            <h3>تطوير تطبيقات iOS</h3>
+            <p>تعلم بناء تطبيقات للآيفون باستخدام Swift Playgrounds</p>
+            <p>مدة الدورة: 6 أسابيع</p>
+        </div>
+        
+        <a href="index.html" class="back-btn">العودة للصفحة الرئيسية</a>
+    </div>
+    
+    <script>
+        // عرض معلومات المستخدم
+        const userName = localStorage.getItem('userName');
+        const userAge = localStorage.getItem('userAge');
+        
+        if (userName && userAge) {
+            document.getElementById('user-info').innerHTML = `
+                <h2>مرحباً ${userName}!</h2>
+                <p>عمرك: ${userAge} سنوات</p>
+                <p>لقد اخترت رحلة تطبيقات الموبايل</p>
+            `;
+            
+            // تعديل المحتوى حسب العمر
+            if (userAge <= 3) {
+                document.querySelector('h1').textContent = 'ألعاب الموبايل التعليمية';
+                const cards = document.querySelectorAll('.course-card');
+                cards[0].querySelector('h3').textContent = 'ألعاب الألوان';
+                cards[1].querySelector('h3').textContent = 'ألعاب التركيب';
+                cards[2].style.display = 'none';
+            } else if (userAge <= 6) {
+                document.querySelector('h1').textContent = 'مقدمة في تطبيقات الموبايل';
+            }
+        }
+    </script>
+</body>
+</html>

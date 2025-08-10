@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - دورات تطوير الويب</title>
+        
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .course {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .course:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.02);
+        }
+        
+        .course h3 {
+            color: #ffcc00;
+            font-size: 1.5rem;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 10px 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .code-editor {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: left;
+            font-family: monospace;
+            margin: 20px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="page-title">دورات تطوير الويب</h1>
+        
+        <div class="user-info" id="user-info">
+            <!-- يتم ملؤها بالجافاسكريبت -->
+        </div>
+        
+        <div class="course" onclick="startCourse('html')">
+            <h3>HTML للمبتدئين</h3>
+            <p>تعلم بناء هيكل المواقع</p>
+            <div class="progress-bar">
+                <div class="progress" id="html-progress"></div>
+            </div>
+            <p id="html-status">لم تبدأ بعد</p>
+        </div>
+        
+        <div class="course" onclick="startCourse('css')">
+            <h3>CSS للمبتدئين</h3>
+            <p>تعلم تنسيق المواقع</p>
+            <div class="progress-bar">
+                <div class="progress" id="css-progress"></div>
+            </div>
+            <p id="css-status">لم تبدأ بعد</p>
+        </div>
+        
+        <div class="course" onclick="startCourse('js')">
+            <h3>JavaScript الأساسي</h3>
+            <p>تعلم جعل موقعك تفاعلياً</p>
+            <div class="progress-bar">
+                <div class="progress" id="js-progress"></div>
+            </div>
+            <p id="js-status">لم تبدأ بعد</p>
+        </div>
+        
+        <div id="html-lessons" style="display: none;">
+            <h2>دروس HTML</h2>
+            <div class="lesson" onclick="showLesson('html', 1)">
+                <h3>الدرس 1: ما هو HTML؟</h3>
+            </div>
+            <div class="lesson" onclick="showLesson('html', 2)">
+                <h3>الدرس 2: العناوين والفقرات</h3>
+            </div>
+            <div class="lesson" onclick="showLesson('html', 3)">
+                <h3>الدرس 3: الروابط والصور</h3>
+            </div>
+            <button class="btn" onclick="takeExam('html')">اختبار HTML</button>
+        </div>
+        
+        <div id="lesson-content" style="display: none;">
+            <button class="btn" onclick="backToCourses()">العودة للدورات</button>
+            <div id="lesson-text"></div>
+            <div class="code-editor" id="code-example"></div>
+            <button class="btn" onclick="completeLesson()">أكملت الدرس!</button>
+        </div>
+        
+        <a href="index.html" class="btn">العودة للصفحة الرئيسية</a>
+    </div>
+    
+    <script>
+        // بيانات المستخدم
+        const userName = localStorage.getItem('userName');
+        const userAge = localStorage.getItem('userAge');
+        let currentCourse = '';
+        let currentLesson = 0;
+        
+        // تحميل التقدم المحفوظ
+        const progress = JSON.parse(localStorage.getItem('webProgress')) || {
+            html: { completed: 0, total: 3, examPassed: false },
+            css: { completed: 0, total: 3, examPassed: false },
+            js: { completed: 0, total: 3, examPassed: false }
+        };
+        
+        // عرض معلومات المستخدم
+        if (userName && userAge) {
+            document.getElementById('user-info').innerHTML = `
+                <h2>مرحباً ${userName}!</h2>
+                <p>عمرك: ${userAge} سنوات</p>
+            `;
+            
+            // تعديل المحتوى حسب العمر
+            if (userAge <= 3) {
+                document.getElementById('page-title').textContent = 'ألعاب تعلم البرمجة';
+                document.querySelectorAll('.course h3')[0].textContent = 'تعلم الألوان';
+                document.querySelectorAll('.course h3')[1].textContent = 'تعلم الأشكال';
+                document.querySelectorAll('.course h3')[2].textContent = 'ألعاب التركيب';
+            } else if (userAge <= 6) {
+                document.getElementById('page-title').textContent = 'مقدمة في تطوير الويب';
+            }
+            
+            // تحديث شريط التقدم
+            updateProgressBars();
+        }
+        
+        function updateProgressBars() {
+            document.getElementById('html-progress').style.width = 
+                `${(progress.html.completed / progress.html.total) * 100}%`;
+            document.getElementById('css-progress').style.width = 
+                `${(progress.css.completed / progress.css.total) * 100}%`;
+            document.getElementById('js-progress').style.width = 
+                `${(progress.js.completed / progress.js.total) * 100}%`;
+                
+            document.getElementById('html-status').textContent = 
+                progress.html.completed === progress.html.total ? 'مكتمل!' : 
+                `${progress.html.completed}/${progress.html.total} دروس`;
+            document.getElementById('css-status').textContent = 
+                progress.css.completed === progress.css.total ? 'مكتمل!' : 
+                `${progress.css.completed}/${progress.css.total} دروس`;
+            document.getElementById('js-status').textContent = 
+                progress.js.completed === progress.js.total ? 'مكتمل!' : 
+                `${progress.js.completed}/${progress.js.total} دروس`;
+        }
+        
+        function startCourse(course) {
+            currentCourse = course;
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById(`${course}-lessons`).style.display = 'block';
+        }
+        
+        function showLesson(course, lessonNum) {
+            currentCourse = course;
+            currentLesson = lessonNum;
+            
+            document.getElementById(`${course}-lessons`).style.display = 'none';
+            document.getElementById('lesson-content').style.display = 'block';
+            
+            // عرض محتوى الدرس حسب العمر
+            if (userAge <= 3) {
+                document.getElementById('lesson-text').innerHTML = `
+                    <h2>الدرس ${lessonNum}: لعبة تعليمية</h2>
+                    <p>هيا نلعب معاً ونتعلم!</p>
+                    <img src="https://via.placeholder.com/300x200?text=لعبة+تعليمية" style="width:100%; max-width:300px;">
+                `;
+            } else if (userAge <= 6) {
+                document.getElementById('lesson-text').innerHTML = `
+                    <h2>الدرس ${lessonNum}: ${getLessonTitle(course, lessonNum)}</h2>
+                    <p>${getLessonContent(course, lessonNum)}</p>
+                `;
+                
+                if (course === 'html') {
+                    document.getElementById('code-example').style.display = 'block';
+                    document.getElementById('code-example').textContent = getCodeExample(course, lessonNum);
+                }
+            }
+        }
+        
+        function getLessonTitle(course, lessonNum) {
+            const titles = {
+                html: ['ما هو HTML؟', 'العناوين والفقرات', 'الروابط والصور'],
+                css: ['ما هو CSS؟', 'تغيير الألوان', 'تنسيق النصوص'],
+                js: ['ما هو JavaScript؟', 'التفاعل مع المستخدم', 'تغيير المحتوى']
+            };
+            return titles[course][lessonNum - 1];
+        }
+        
+        function getLessonContent(course, lessonNum) {
+            const contents = {
+                html: [
+                    'HTML هي لغة لإنشاء مواقع الويب. مثل الهيكل العظمي للإنسان!',
+                    'نستخدم &lt;h1&gt; للعناوين و &lt;p&gt; للفقرات',
+                    'نستخدم &lt;a&gt; للروابط و &lt;img&gt; للصور'
+                ],
+                css: [
+                    'CSS هي لغة لتنسيق المواقع. مثل الملابس للإنسان!',
+                    'يمكننا تغيير لون الخلفية والنصوص',
+                    'يمكننا تغيير حجم الخط ونوعه'
+                ],
+                js: [
+                    'JavaScript تجعل الموقع تفاعلياً. مثل العضلات للإنسان!',
+                    'يمكننا عرض رسائل عندما ينقر المستخدم على زر',
+                    'يمكننا تغيير المحتوى دون تحديث الصفحة'
+                ]
+            };
+            return contents[course][lessonNum - 1];
+        }
+        
+        function getCodeExample(course, lessonNum) {
+            if (course === 'html') {
+                switch(lessonNum) {
+                    case 1: return '<!DOCTYPE html>\n<html>\n<head>\n  <title>موقعي الأول</title>\n</head>\n<body>\n  <h1>مرحبا!</h1>\n</body>\n</html>';
+                    case 2: return '<h1>عنوان رئيسي</h1>\n<h2>عنوان فرعي</h2>\n<p>هذه فقرة نصية</p>';
+                    case 3: return '<a href="https://example.com">اضغط هنا</a>\n<img src="صورة.jpg" alt="وصف الصورة">';
+                }
+            }
+            return '';
+        }
+        
+        function completeLesson() {
+            progress[currentCourse].completed = Math.max(progress[currentCourse].completed, currentLesson);
+            localStorage.setItem('webProgress', JSON.stringify(progress));
+            updateProgressBars();
+            backToCourses();
+        }
+        
+        function backToCourses() {
+            document.getElementById('lesson-content').style.display = 'none';
+            document.getElementById(`${currentCourse}-lessons`).style.display = 'block';
+            document.querySelector('.container').style.display = 'block';
+        }
+        
+        function takeExam(course) {
+            // هنا يمكنك إضافة اختبار حسب العمر
+            let questions = [];
+            let passingScore = 3;
+            
+            if (userAge <= 3) {
+                questions = [
+                    {
+                        question: "ما لون التفاحة؟",
+                        options: ["أحمر", "أزرق", "أخضر"],
+                        answer: 0
+                    },
+                    {
+                        question: "ما شكل الكرة؟",
+                        options: ["مربع", "مستطيل", "دائري"],
+                        answer: 2
+                    }
+                ];
+                passingScore = 1;
+            } else if (userAge <= 6) {
+                questions = [
+                    {
+                        question: "ماذا يعني HTML؟",
+                        options: ["لغة تنسيق النصوص", "لغة إنشاء مواقع الويب", "لغة برمجة الألعاب"],
+                        answer: 1
+                    },
+                    {
+                        question: "ما الوسم المستخدم للعناوين الرئيسية؟",
+                        options: ["<p>", "<h1>", "<img>"],
+                        answer: 1
+                    },
+                    {
+                        question: "كيف نضيف صورة في HTML؟",
+                        options: ["<img src='...'>", "<picture src='...'>", "<image src='...'>"],
+                        answer: 0
+                    }
+                ];
+                passingScore = 2;
+            }
+            
+            let score = 0;
+            questions.forEach((q, i) => {
+                const userAnswer = prompt(`${i+1}. ${q.question}\n\n${q.options.join('\n')}`);
+                if (parseInt(userAnswer) === q.answer) score++;
+            });
+            
+            if (score >= passingScore) {
+                alert(`مبروك! لقد نجحت في الاختبار بنتيجة ${score}/${questions.length}`);
+                progress[course].examPassed = true;
+                localStorage.setItem('webProgress', JSON.stringify(progress));
+            } else {
+                alert(`للأسف لم تجتز الاختبار. حاول مرة أخرى!\nنتيجتك: ${score}/${questions.length}`);
+            }
+        }
+    </script>
+</body>
+</html>

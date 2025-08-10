@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - اهلا بك</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .rocket {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            animation: launch 8s linear infinite;
+        }
+        
+        @keyframes launch {
+            0% { bottom: -50px; opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { bottom: 120%; opacity: 0; }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .form-group {
+            margin: 20px 0;
+        }
+        
+        input, select {
+            padding: 12px;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1rem;
+            margin: 5px 0;
+        }
+        
+        button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background-color: #ff8e8e;
+            transform: scale(1.05);
+        }
+        
+        .options {
+            display: none;
+            margin-top: 40px;
+        }
+        
+        .option {
+            display: inline-block;
+            background-color: rgba(255,255,255,0.2);
+            padding: 20px;
+            margin: 10px;
+            border-radius: 10px;
+            width: 200px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background-color: rgba(255,255,255,0.3);
+            transform: translateY(-5px);
+        }
+        
+        .option img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <img src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" alt="صاروخ" class="rocket">
+    
+    <div class="container">
+        <div id="welcome-screen">
+            <h1>!اهلا بك في CodeQuest</h1>
+            
+            <div class="form-group">
+                <input type="text" id="name" placeholder="اسمك الكريم" required>
+            </div>
+            
+            <div class="form-group">
+                <select id="age" required>
+                    <option value="" disabled selected>اختر عمرك</option>
+                    <option value="1">1 سنة</option>
+                    <option value="2">2 سنوات</option>
+                    <option value="3">3 سنوات</option>
+                    <option value="4">4 سنوات</option>
+                    <option value="5">5 سنوات</option>
+                    <option value="6">6 سنوات</option>
+                </select>
+            </div>
+            
+            <button onclick="showOptions()">ابدأ الرحلة!</button>
+        </div>
+        
+        <div id="options-screen" class="options">
+            <h2>اختر ما تريد تعلمه</h2>
+            
+            <div class="option" onclick="selectOption('web')">
+                <img src="https://cdn-icons-png.flaticon.com/512/2282/2282188.png" alt="تطوير الويب">
+                <h3>تطوير الويب</h3>
+            </div>
+            
+            <div class="option" onclick="selectOption('mobile')">
+                <img src="https://cdn-icons-png.flaticon.com/512/2965/2965300.png" alt="تطبيقات الموبايل">
+                <h3>تطبيقات الموبايل</h3>
+            </div>
+            
+            <div class="option" onclick="selectOption('cyber')">
+                <img src="https://cdn-icons-png.flaticon.com/512/3063/3063792.png" alt="الأمن السيبراني">
+                <h3>الأمن السيبراني</h3>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showOptions() {
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            
+            if (!name || !age) {
+                alert('الرجاء إدخال الاسم والعمر');
+                return;
+            }
+            
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('options-screen').style.display = 'block';
+            
+            // تغيير الصاروخ حسب العمر
+            const rocket = document.querySelector('.rocket');
+            if (age <= 3) {
+                rocket.style.width = '100px';
+            } else if (age <= 6) {
+                rocket.style.width = '150px';
+            }
+        }
+        
+        function selectOption(option) {
+            let page = '';
+            switch(option) {
+                case 'web':
+                    page = 'web-development.html';
+                    break;
+                case 'mobile':
+                    page = 'mobile-app.html';
+                    break;
+                case 'cyber':
+                    page = 'cybersecurity.html';
+                    break;
+            }
+            
+            // هنا يمكنك توجيه المستخدم للصفحة المطلوبة
+            alert(`سيتم نقلك إلى صفحة ${option}`);
+            // window.location.href = page;
+        }
+    </script>
+</body>
+</html>
